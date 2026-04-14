@@ -1,24 +1,65 @@
-import React from 'react';
-import logo from './logo.svg';
-import './App.css';
+import React, { useState, useEffect } from "react";
+import {
+  RegulaDocumentReader,
+  RegulaDocumentReaderError,
+} from "./regula-document-reader/regula-document-reader";
+import { useSelectCamera } from "./select-camera/select-camera";
+import "./App.css";
+
+const configs = {
+  regulaDocumentApi: "https://regula.dev.vana.gt/document",
+  licenseKey: "<LICENSE_KEY>",
+};
 
 function App() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [tag, setTag] = useState("");
+
+  useEffect(() => {
+    const randomTag = Math.random().toString(36).substring(2, 15);
+    setTag(randomTag);
+  }, []);
+
+  const { control, selectedCamera } = useSelectCamera();
+
+  const handleOpen = () => {
+    setIsOpen(true);
+  };
+
+  const handleComplete = () => {
+    console.log("Document reader completed");
+  };
+
+  const handleCancel = () => {
+    setIsOpen(false);
+    console.log("Document reader cancelled");
+  };
+
+  const handleError = (type: RegulaDocumentReaderError, error: Error) => {
+    console.error("Document reader error:", type, error);
+  };
+
   return (
     <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.tsx</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+      {isOpen ? (
+        <RegulaDocumentReader
+          licenseKey={configs.licenseKey}
+          tag={tag}
+          regulaDocumentApi={configs.regulaDocumentApi}
+          onComplete={handleComplete}
+          onCancel={handleCancel}
+          onError={handleError}
+          cameraDeviceId={selectedCamera}
+        />
+      ) : (
+        <div>
+          {control}
+          <br />
+          <button className="open-doc-reader-button" onClick={handleOpen}>
+            Open Regula Document Reader
+          </button>
+        </div>
+      )}
     </div>
   );
 }
